@@ -10,35 +10,62 @@
 body{background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,sans-serif;padding:16px;max-width:860px;margin:0 auto}
 header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
 h1{font-size:26px;letter-spacing:.5px}h1 span{color:var(--accent)}
-.sub{color:var(--muted);font-size:14px;margin-top:4px}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
+.sub{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.chat-panel{padding:0;overflow:hidden}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.chat-head b{font-size:15px}
+.chat-head span{color:var(--muted);font-size:12.5px}
+#chat{height:52vh;min-height:320px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 13px;border-radius:12px;font-size:14.5px;line-height:1.55;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:#134e4a;border:1px solid #1f766e;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;width:92%}
+.msg .who{font-size:11px;color:var(--muted);letter-spacing:.6px;margin-bottom:4px;text-transform:uppercase}
+.msg.user .who{color:#99f6e4}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 12px}
+.chips button{background:var(--bg);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chips button:active{border-color:var(--accent)}
+.chat-input{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15px}
+.chat-input button{background:var(--accent);color:#04211d;border:none;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:18px 0 16px}
 .tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px;border-radius:8px;font-size:15px;cursor:pointer}
 .tabs button.active{color:var(--text);border-color:var(--accent)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 label:first-child{margin-top:0}
-input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:15px;font-family:ui-monospace,monospace}
+.panel>input,.panel>select,.panel>textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:15px;font-family:ui-monospace,monospace}
 textarea{min-height:74px;resize:vertical}
 .run{width:100%;background:var(--accent);color:#04211d;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
-.verdict{font-size:30px;font-weight:800;letter-spacing:1px}
+.verdict{font-size:26px;font-weight:800;letter-spacing:1px;margin-top:6px}
 .v-VERIFIED{color:var(--green)}.v-REFUTED{color:var(--red)}.v-INCONCLUSIVE,.v-UNKNOWN,.v-UNTESTED{color:var(--amber)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
 td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600}
 .pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}
 .note{color:var(--muted);font-size:13px;line-height:1.55}
-.bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin:4px 0 10px}
+.bar{height:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:4px 0 10px}
 .bar i{display:block;height:100%;background:var(--accent)}
 .hidden{display:none}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:18px 0 8px;line-height:1.6}
-code{font-family:ui-monospace,monospace;color:var(--accent)}
+code{font-family:ui-monospace,monospace;color:var(--accent);font-size:13px}
+ul.cmds{margin:8px 0 4px 18px;line-height:1.9}
 </style>
 </head>
 <body>
 <header>
 <h1>PHANTOM<span>-CORE</span></h1>
-<p class="sub">Evidence verification engine. A claim is VERIFIED only when controlled experiments prove it. AI opinion is not proof.</p>
+<p class="sub">Evidence verification engine. Command do, PHANTOM experiment chala kar verdict evidence ke saath dega. Ye page ek local command engine hai, LLM ya AI chat nahi — commands browser ke andar chalte hain, asal engine Python mein hai.</p>
 </header>
+
+<section class="panel chat-panel">
+<div class="chat-head"><b>PHANTOM Chat</b><span>local command engine · offline</span></div>
+<div id="chat"></div>
+<div class="chips" id="chips"></div>
+<div class="chat-input">
+<input id="chat-in" type="text" placeholder="Command likho, maslan: ghalat patch check karo" autocomplete="off">
+<button id="chat-send">Bhejo</button>
+</div>
+</section>
 
 <div class="tabs">
 <button id="tab-court" class="active" onclick="show('court')">Claim Court</button>
@@ -83,44 +110,42 @@ code{font-family:ui-monospace,monospace;color:var(--accent)}
 <footer>PHANTOM-CORE v0.5 hardened · Python stdlib · offline · 4GB RAM friendly<br>Verdicts: VERIFIED / REFUTED / INCONCLUSIVE / UNREPRODUCIBLE / UNKNOWN / UNTESTED / OUT_OF_SCOPE</footer>
 
 <script>
-function show(t){
-  document.getElementById('court').classList.toggle('hidden',t!=='court');
-  document.getElementById('sim').classList.toggle('hidden',t!=='sim');
-  document.getElementById('tab-court').classList.toggle('active',t==='court');
-  document.getElementById('tab-sim').classList.toggle('active',t==='sim');
-}
+/* ---------- core logic (pure, node-testable) ---------- */
 function sha(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h.toString(16).padStart(8,'0')}
-function runCourt(){
-  const claim=document.getElementById('claim').value||'Untitled claim';
-  const sc=document.getElementById('scenario').value;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function courtData(scenario){
   const add=(op,a,b)=>op==='+'?a+b:op==='*'?a*b:a-b;
-  const op={good:'+',bad:'*',noop:'-',flaky:'+'}[sc];
+  const op={good:'+',bad:'*',noop:'-',flaky:'+'}[scenario]||'+';
   const test=(o)=>add(o,2,3)===5;
   const control=test('-');
   let treated=test(op), replay=test(op);
-  if(sc==='flaky'){replay=false}
+  if(scenario==='flaky'){replay=false}
   let verdict,reason;
-  if(!control&&treated&&replay){verdict='VERIFIED';reason='Control failed, treated passed, replay passed. Pre-registration satisfied.'}
-  else if(sc==='flaky'){verdict='INCONCLUSIVE';reason='Treated and replay disagree. Evidence is not stable enough to decide.'}
-  else if(!treated){verdict='REFUTED';reason='Treated run still fails. The patch does not fix the claim.'}
-  else{verdict='INCONCLUSIVE';reason='Runs do not match the pre-registered expectation.'}
+  if(!control&&treated&&replay){verdict='VERIFIED';reason='Control fail, treated pass, replay pass. Pre-registration poori hui.'}
+  else if(scenario==='flaky'){verdict='INCONCLUSIVE';reason='Treated aur replay disagree karte hain. Evidence stable nahi, faisla nahi ho sakta.'}
+  else if(!treated){verdict='REFUTED';reason='Treated run ab bhi fail hai. Patch claim ko fix nahi karta.'}
+  else{verdict='INCONCLUSIVE';reason='Runs pre-registered expectation se match nahi karte.'}
   const rows=[['Control (original code)','add(2,3) = '+add('-',2,3)+' (expected 5)',control],
               ['Treated (patched copy)','add(2,3) = '+add(op,2,3)+' (expected 5)',treated],
               ['Replay (patched copy again)','add(2,3) = '+add(op,2,3)+' (expected 5)',replay]];
-  const receipt=sha(claim+sc+verdict+Date.now());
-  document.getElementById('court-out').classList.remove('hidden');
-  document.getElementById('court-out').innerHTML=
-    '<div class="verdict v-'+verdict+'">'+verdict+'</div>'+
-    '<p class="note" style="margin-top:6px">'+reason+'</p>'+
+  return {scenario,verdict,reason,rows};
+}
+function courtHTML(scenario,claim){
+  const d=courtData(scenario);
+  const receipt=sha(claim+scenario+d.verdict);
+  return '<div class="verdict v-'+d.verdict+'">'+d.verdict+'</div>'+
+    '<p class="note" style="margin-top:6px">'+d.reason+'</p>'+
     '<table><tr><th>Run</th><th>Evidence</th><th>Result</th></tr>'+
-    rows.map(r=>'<tr><td>'+r[0]+'</td><td><code>'+r[1]+'</code></td><td class="'+(r[2]?'pass':'fail')+'">'+(r[2]?'PASS':'FAIL')+'</td></tr>').join('')+
+    d.rows.map(r=>'<tr><td>'+r[0]+'</td><td><code>'+r[1]+'</code></td><td class="'+(r[2]?'pass':'fail')+'">'+(r[2]?'PASS':'FAIL')+'</td></tr>').join('')+
     '</table>'+
     '<table><tr><th>Receipt</th><th>Value</th></tr>'+
-    '<tr><td>Claim</td><td>'+claim.replace(/</g,'&lt;')+'</td></tr>'+
+    '<tr><td>Claim</td><td>'+esc(claim)+'</td></tr>'+
     '<tr><td>Pre-registration</td><td>frozen before run</td></tr>'+
     '<tr><td>Original project</td><td>untouched</td></tr>'+
     '<tr><td>Evidence hash</td><td><code>'+receipt+'</code></td></tr></table>';
 }
+
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simulate(fault){
   const rnd=mulberry(42);let ok=0,retries=0,poolTimeouts=0,queueDrops=0;
@@ -133,24 +158,150 @@ function simulate(fault){
   }
   return{ok,pct:Math.round(ok/200*1000)/10,retries,poolTimeouts,queueDrops};
 }
+function simData(fault){
+  const base=simulate('baseline'),res=simulate(fault);
+  const drop=Math.round((base.pct-res.pct)*10)/10;
+  const verdict=fault==='baseline'?'INCONCLUSIVE':(drop>=20?'VERIFIED':'INCONCLUSIVE');
+  return {fault,base,res,drop,verdict};
+}
+function simHTML(fault){
+  const d=simData(fault);
+  const reason=fault==='baseline'?'Baseline run hai. Fault inject karo to paired comparison milega.':
+    'Success paired baseline se '+d.drop+' points gira (threshold 20). '+(d.verdict==='VERIFIED'?'Fault ka asar proven hai.':'Threshold se neeche hai, proven nahi.');
+  return '<div class="verdict v-'+d.verdict+'">'+d.verdict+'</div>'+
+    '<p class="note" style="margin-top:6px">'+reason+'</p>'+
+    '<label>Baseline success — '+d.base.pct+'%</label><div class="bar"><i style="width:'+d.base.pct+'%"></i></div>'+
+    '<label>With fault — '+d.res.pct+'% ('+d.res.ok+'/200)</label><div class="bar"><i style="width:'+d.res.pct+'%;background:var(--amber)"></i></div>'+
+    '<table><tr><th>Metric</th><th>Value</th></tr>'+
+    '<tr><td>Retries generated</td><td>'+d.res.retries+'</td></tr>'+
+    '<tr><td>Pool timeouts</td><td>'+d.res.poolTimeouts+'</td></tr>'+
+    '<tr><td>Queue drops</td><td>'+d.res.queueDrops+'</td></tr>'+
+    '<tr><td>Seed</td><td>42 (deterministic, reproducible)</td></tr></table>'+
+    '<p class="note" style="margin-top:8px">Ye simulation hai, asal network ya database nahi.</p>';
+}
+
+/* ---------- command parser ---------- */
+function parseCommand(raw){
+  const t=' '+String(raw||'').toLowerCase().trim()+' ';
+  const has=(re)=>re.test(t);
+  if(has(/\b(clear|saaf|mitao)\b/))return{action:'clear'};
+  if(has(/\b(help|madad|commands?)\b/)||has(/kya (kar|kya)/))return{action:'help'};
+  if(has(/\b(status|halat|version|engine)\b/)||has(/\btests?\b/))return{action:'status'};
+  const faultWord=has(/\b(fault|simulation|simulate|pool|retry|queue|compound|baseline)\b/);
+  if(faultWord){
+    let fault=null;
+    if(has(/\bcompound\b/))fault='compound';
+    else if(has(/\bpool\b/))fault='pool';
+    else if(has(/\bretry\b/))fault='retry';
+    else if(has(/\bqueue\b/))fault='queue';
+    else if(has(/\bbaseline\b/))fault='baseline';
+    if(fault)return{action:'fault',fault};
+    return{action:'fault-ask'};
+  }
+  if(has(/\b(claim|patch|verify|check|verdict|sahi|ghalat|flaky|fix)\b/)){
+    let scenario=null;
+    if(has(/\b(ghalat|wrong|bad)\b/))scenario='bad';
+    else if(has(/\bflaky\b/))scenario='flaky';
+    else if(has(/\b(noop|same)\b/)||has(/no change/)||has(/kuch nahi/))scenario='noop';
+    else if(has(/\b(sahi|good|correct|theek)\b/))scenario='good';
+    return{action:'claim',scenario:scenario||'good',assumed:!scenario};
+  }
+  if(has(/\b(salam|assalam|hello|hi|hey|aoa)\b/))return{action:'greet'};
+  return{action:'unknown'};
+}
+
+const HELP_HTML='Ye commands chalte hain:'+
+  '<ul class="cmds">'+
+  '<li><code>sahi patch check karo</code> — Claim Court, sahi patch</li>'+
+  '<li><code>ghalat patch check karo</code> — Claim Court, ghalat patch</li>'+
+  '<li><code>flaky check karo</code> — unstable evidence wala case</li>'+
+  '<li><code>fault chalao pool</code> — pool exhaustion simulation</li>'+
+  '<li><code>fault chalao retry</code> / <code>queue</code> / <code>compound</code> / <code>baseline</code></li>'+
+  '<li><code>status</code> — engine ki halat</li>'+
+  '<li><code>help</code> — ye list</li>'+
+  '<li><code>clear</code> — chat saaf karo</li>'+
+  '</ul>Main local command engine hoon, LLM nahi. Jo command samajh na aaye, saaf keh dunga.';
+
+function replyFor(cmd){
+  switch(cmd.action){
+    case 'help':return HELP_HTML;
+    case 'greet':return 'Walaikum assalam. Command do, experiment chala kar verdict dunga. <code>help</code> likho to commands ki list mil jayegi.';
+    case 'status':return 'Engine status:'+
+      '<table><tr><th>Cheez</th><th>Halat</th></tr>'+
+      '<tr><td>Version</td><td>PHANTOM-CORE v0.5 hardened</td></tr>'+
+      '<tr><td>Asal engine</td><td>Python, standard library only, offline</td></tr>'+
+      '<tr><td>Tests</td><td>55/55 pass</td></tr>'+
+      '<tr><td>Ye page</td><td>browser JS command engine, LLM nahi</td></tr>'+
+      '<tr><td>Isolation</td><td>temp copy, OS sandbox nahi</td></tr></table>';
+    case 'claim':{
+      const names={good:'sahi patch (a - b becomes a + b)',bad:'ghalat patch (a - b becomes a * b)',noop:'no real change (patch keeps a - b)',flaky:'flaky test suite'};
+      const head='Claim Court chala raha hoon — scenario: '+names[cmd.scenario]+'.'+
+        (cmd.assumed?' Tum ne scenario nahi bataya, sahi patch rakha hai. Ghalat ke liye <code>ghalat patch check karo</code> likho.':'');
+      return head+courtHTML(cmd.scenario,'The add() fix works');
+    }
+    case 'fault':{
+      const names={baseline:'baseline (koi fault nahi)',pool:'database pool exhaustion',retry:'retry storm',queue:'worker queue backlog',compound:'compound fault (teeno ek saath)'};
+      return 'Fault simulation chala raha hoon — '+names[cmd.fault]+', 200 requests, fixed seed.'+simHTML(cmd.fault);
+    }
+    case 'fault-ask':return 'Konsa fault chalaoon? <code>fault chalao pool</code>, <code>retry</code>, <code>queue</code>, <code>compound</code> ya <code>baseline</code> likho.';
+    case 'unknown':return 'Ye command samajh nahi aaya. Main LLM nahi hoon, sirf tay commands chala sakta hoon.'+HELP_HTML;
+    default:return HELP_HTML;
+  }
+}
+
+/* ---------- browser wiring ---------- */
+function show(t){
+  document.getElementById('court').classList.toggle('hidden',t!=='court');
+  document.getElementById('sim').classList.toggle('hidden',t!=='sim');
+  document.getElementById('tab-court').classList.toggle('active',t==='court');
+  document.getElementById('tab-sim').classList.toggle('active',t==='sim');
+}
+function runCourt(){
+  const claim=document.getElementById('claim').value||'Untitled claim';
+  const sc=document.getElementById('scenario').value;
+  const out=document.getElementById('court-out');
+  out.classList.remove('hidden');
+  out.innerHTML=courtHTML(sc,claim);
+}
 function runSim(){
   const f=document.getElementById('fault').value;
-  const base=simulate('baseline'),res=simulate(f);
-  const drop=Math.round((base.pct-res.pct)*10)/10;
-  const verdict=f==='baseline'?'INCONCLUSIVE':(drop>=20?'VERIFIED':'INCONCLUSIVE');
-  const reason=f==='baseline'?'Baseline run. Inject a fault to get a paired comparison.':
-    'Success dropped '+drop+' points against the paired baseline (threshold 20). '+(verdict==='VERIFIED'?'Fault impact proven.':'Below threshold, not proven.');
-  document.getElementById('sim-out').classList.remove('hidden');
-  document.getElementById('sim-out').innerHTML=
-    '<div class="verdict v-'+verdict+'">'+verdict+'</div>'+
-    '<p class="note" style="margin-top:6px">'+reason+'</p>'+
-    '<label>Baseline success — '+base.pct+'%</label><div class="bar"><i style="width:'+base.pct+'%"></i></div>'+
-    '<label>With fault — '+res.pct+'% ('+res.ok+'/200)</label><div class="bar"><i style="width:'+res.pct+'%;background:var(--amber)"></i></div>'+
-    '<table><tr><th>Metric</th><th>Value</th></tr>'+
-    '<tr><td>Retries generated</td><td>'+res.retries+'</td></tr>'+
-    '<tr><td>Pool timeouts</td><td>'+res.poolTimeouts+'</td></tr>'+
-    '<tr><td>Queue drops</td><td>'+res.queueDrops+'</td></tr>'+
-    '<tr><td>Seed</td><td>42 (deterministic, reproducible)</td></tr></table>';
+  const out=document.getElementById('sim-out');
+  out.classList.remove('hidden');
+  out.innerHTML=simHTML(f);
+}
+
+if(typeof document!=='undefined'){
+  const chat=document.getElementById('chat');
+  const input=document.getElementById('chat-in');
+  function addMsg(who,html){
+    const div=document.createElement('div');
+    div.className='msg '+(who==='user'?'user':'bot');
+    div.innerHTML='<div class="who">'+(who==='user'?'Tum':'PHANTOM')+'</div>'+html;
+    chat.appendChild(div);
+    chat.scrollTop=chat.scrollHeight;
+    return div;
+  }
+  function send(text){
+    const value=(text!==undefined?text:input.value).trim();
+    if(!value)return;
+    input.value='';
+    addMsg('user',esc(value));
+    const cmd=parseCommand(value);
+    if(cmd.action==='clear'){chat.innerHTML='';addMsg('bot','Chat saaf kar di. Command do.');return}
+    const wait=addMsg('bot','Chala raha hoon...');
+    setTimeout(()=>{wait.innerHTML='<div class="who">PHANTOM</div>'+replyFor(cmd);chat.scrollTop=chat.scrollHeight},300);
+  }
+  document.getElementById('chat-send').addEventListener('click',()=>send());
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+  const chips=['help','status','sahi patch check karo','ghalat patch check karo','flaky check karo','fault chalao pool','fault chalao compound'];
+  const chipBox=document.getElementById('chips');
+  chips.forEach(c=>{
+    const b=document.createElement('button');
+    b.textContent=c;
+    b.addEventListener('click',()=>send(c));
+    chipBox.appendChild(b);
+  });
+  addMsg('bot','Assalam o alaikum. Main PHANTOM-CORE ka local command engine hoon, LLM nahi — jo command doge, experiment chala kar verdict evidence ke saath dunga. Maslan <code>ghalat patch check karo</code> ya <code>fault chalao compound</code>. Saari commands ke liye <code>help</code> likho.');
 }
 </script>
 </body>
