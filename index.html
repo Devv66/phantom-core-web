@@ -13,27 +13,36 @@ h1{font-size:26px;letter-spacing:.5px}h1 span{color:var(--accent)}
 .sub{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.5}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 .chat-panel{padding:0;overflow:hidden}
-.chat-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .chat-head b{font-size:15px}
 .chat-head span{color:var(--muted);font-size:12.5px}
-#chat{height:52vh;min-height:320px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-head button{background:var(--bg);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+#chat{height:56vh;min-height:340px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:92%;padding:10px 13px;border-radius:12px;font-size:14.5px;line-height:1.55;word-wrap:break-word}
 .msg.user{align-self:flex-end;background:#134e4a;border:1px solid #1f766e;border-bottom-right-radius:4px}
 .msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px;width:92%}
 .msg .who{font-size:11px;color:var(--muted);letter-spacing:.6px;margin-bottom:4px;text-transform:uppercase}
 .msg.user .who{color:#99f6e4}
-.chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 12px}
-.chips button{background:var(--bg);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
-.chips button:active{border-color:var(--accent)}
+.msg a{color:var(--accent)}
 .chat-input{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
-.chat-input input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15px}
+.chat-input input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:15px;min-width:0}
 .chat-input button{background:var(--accent);color:#04211d;border:none;padding:12px 18px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+.chat-input button:disabled{opacity:.5}
+.settings{border-bottom:1px solid var(--line);padding:14px 16px;background:var(--bg)}
+.settings h3{font-size:15px;margin-bottom:4px}
+.settings .row{display:flex;gap:8px;margin-top:10px}
+.settings .row button{flex:1;padding:11px;border-radius:8px;font-size:14px;cursor:pointer}
+#save-key{background:var(--accent);color:#04211d;border:none;font-weight:700}
+#clear-key{background:var(--panel);color:var(--red);border:1px solid var(--line)}
+.key-state{font-size:13px;margin-top:10px;color:var(--muted)}
+.key-state b{color:var(--green)}
 .tabs{display:flex;gap:8px;margin:18px 0 16px}
 .tabs button{flex:1;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px;border-radius:8px;font-size:15px;cursor:pointer}
 .tabs button.active{color:var(--text);border-color:var(--accent)}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
 label:first-child{margin-top:0}
-.panel>input,.panel>select,.panel>textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:15px;font-family:ui-monospace,monospace}
+.panel>input,.panel>select,.panel>textarea,.settings input,.settings select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:15px;font-family:ui-monospace,monospace}
+.settings input,.settings select{background:var(--panel)}
 textarea{min-height:74px;resize:vertical}
 .run{width:100%;background:var(--accent);color:#04211d;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
 .verdict{font-size:26px;font-weight:800;letter-spacing:1px;margin-top:6px}
@@ -54,15 +63,35 @@ ul.cmds{margin:8px 0 4px 18px;line-height:1.9}
 <body>
 <header>
 <h1>PHANTOM<span>-CORE</span></h1>
-<p class="sub">Evidence verification engine. Command do, PHANTOM experiment chala kar verdict evidence ke saath dega. Ye page ek local command engine hai, LLM ya AI chat nahi — commands browser ke andar chalte hain, asal engine Python mein hai.</p>
+<p class="sub">Evidence verification engine, live chat ke saath. Jo marzi likho, PHANTOM live jawab dega. Experiment mango ge to local engine chala kar verdict evidence ke saath dega. Har jawab par likha hoga ke wo AI se aaya ya local engine se.</p>
 </header>
 
 <section class="panel chat-panel">
-<div class="chat-head"><b>PHANTOM Chat</b><span>local command engine · offline</span></div>
+<div class="chat-head"><div><b>PHANTOM Chat</b> <span id="chat-state">live AI</span></div><button id="settings-btn" type="button">API Key</button></div>
+
+<div class="settings hidden" id="settings">
+<h3>Apni API key</h3>
+<p class="note">Key sirf tumhare phone ke browser (localStorage) mein save hoti hai. Hamare kisi server par nahi jati, chat seedha provider ko jati hai. Free key yahan se milti hai: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">aistudio.google.com/apikey</a> (Gemini), <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="color:var(--accent)">openrouter.ai/keys</a>, <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.groq.com/keys</a></p>
+<label>Provider</label>
+<select id="provider">
+<option value="gemini">Gemini (free tier)</option>
+<option value="openrouter">OpenRouter</option>
+<option value="groq">Groq</option>
+</select>
+<label>API key</label>
+<input id="api-key" type="password" placeholder="Apni key yahan dalo" autocomplete="off">
+<label>Model</label>
+<input id="model" type="text" autocomplete="off">
+<div class="row">
+<button id="save-key" type="button">Save karo</button>
+<button id="clear-key" type="button">Key hata do</button>
+</div>
+<p class="key-state" id="key-state"></p>
+</div>
+
 <div id="chat"></div>
-<div class="chips" id="chips"></div>
 <div class="chat-input">
-<input id="chat-in" type="text" placeholder="Command likho, maslan: ghalat patch check karo" autocomplete="off">
+<input id="chat-in" type="text" placeholder="Jo marzi likho, PHANTOM live jawab dega" autocomplete="off">
 <button id="chat-send">Bhejo</button>
 </div>
 </section>
@@ -107,7 +136,7 @@ ul.cmds{margin:8px 0 4px 18px;line-height:1.9}
 <div class="panel"><p class="note">Deterministic simulation of Gateway, Checkout, Worker queue and Database pool, 200 requests, fixed seed. A fault verdict is VERIFIED only when the paired baseline comparison crosses a pre-set threshold. This is a simulation, not a real network or database.</p></div>
 </section>
 
-<footer>PHANTOM-CORE v0.5 hardened · Python stdlib · offline · 4GB RAM friendly<br>Verdicts: VERIFIED / REFUTED / INCONCLUSIVE / UNREPRODUCIBLE / UNKNOWN / UNTESTED / OUT_OF_SCOPE</footer>
+<footer>PHANTOM-CORE v0.5 hardened · Python stdlib · 4GB RAM friendly<br>Verdicts: VERIFIED / REFUTED / INCONCLUSIVE / UNREPRODUCIBLE / UNKNOWN / UNTESTED / OUT_OF_SCOPE</footer>
 
 <script>
 /* ---------- core logic (pure, node-testable) ---------- */
@@ -180,14 +209,16 @@ function simHTML(fault){
     '<p class="note" style="margin-top:8px">Ye simulation hai, asal network ya database nahi.</p>';
 }
 
-/* ---------- command parser ---------- */
+/* ---------- local experiment intent ---------- */
+/* Sirf tab local engine chalta hai jab user saaf experiment mange.
+   Baqi har baat live AI ko jati hai. */
 function parseCommand(raw){
   const t=' '+String(raw||'').toLowerCase().trim()+' ';
   const has=(re)=>re.test(t);
-  if(has(/\b(clear|saaf|mitao)\b/))return{action:'clear'};
-  if(has(/\b(help|madad|commands?)\b/)||has(/kya (kar|kya)/))return{action:'help'};
-  if(has(/\b(status|halat|version|engine)\b/)||has(/\btests?\b/))return{action:'status'};
-  const faultWord=has(/\b(fault|simulation|simulate|pool|retry|queue|compound|baseline)\b/);
+  if(has(/\b(clear|saaf karo|chat saaf)\b/)&&t.trim().split(/\s+/).length<=3)return{action:'clear'};
+  if(t.trim()==='help'||t.trim()==='madad'||t.trim()==='commands')return{action:'help'};
+  if(t.trim()==='status')return{action:'status'};
+  const faultWord=has(/\b(fault|simulation|simulate)\b/)||has(/(pool|retry|queue|compound|baseline).*(chalao|run|test)/)||has(/(chalao|run).*(pool|retry|queue|compound|baseline)/);
   if(faultWord){
     let fault=null;
     if(has(/\bcompound\b/))fault='compound';
@@ -198,45 +229,41 @@ function parseCommand(raw){
     if(fault)return{action:'fault',fault};
     return{action:'fault-ask'};
   }
-  if(has(/\b(claim|patch|verify|check|verdict|sahi|ghalat|flaky|fix)\b/)){
+  const claimWord=has(/(patch|claim).*(check|verify|test|chalao|run)/)||has(/(check|verify|test).*(patch|claim)/)||has(/\b(flaky|sahi patch|ghalat patch)\b/);
+  if(claimWord){
     let scenario=null;
     if(has(/\b(ghalat|wrong|bad)\b/))scenario='bad';
     else if(has(/\bflaky\b/))scenario='flaky';
-    else if(has(/\b(noop|same)\b/)||has(/no change/)||has(/kuch nahi/))scenario='noop';
+    else if(has(/\b(noop|same)\b/)||has(/no change/))scenario='noop';
     else if(has(/\b(sahi|good|correct|theek)\b/))scenario='good';
     return{action:'claim',scenario:scenario||'good',assumed:!scenario};
   }
-  if(has(/\b(salam|assalam|hello|hi|hey|aoa)\b/))return{action:'greet'};
-  return{action:'unknown'};
+  return{action:'ai'};
 }
 
-const HELP_HTML='Ye commands chalte hain:'+
+const HELP_HTML='Main live AI chat hoon, jo marzi likho jawab dunga. Experiment chahiye to ye likho:'+
   '<ul class="cmds">'+
-  '<li><code>sahi patch check karo</code> — Claim Court, sahi patch</li>'+
-  '<li><code>ghalat patch check karo</code> — Claim Court, ghalat patch</li>'+
-  '<li><code>flaky check karo</code> — unstable evidence wala case</li>'+
-  '<li><code>fault chalao pool</code> — pool exhaustion simulation</li>'+
-  '<li><code>fault chalao retry</code> / <code>queue</code> / <code>compound</code> / <code>baseline</code></li>'+
+  '<li><code>sahi patch check karo</code> — Claim Court local engine</li>'+
+  '<li><code>ghalat patch check karo</code> / <code>flaky check karo</code></li>'+
+  '<li><code>fault chalao pool</code> / <code>retry</code> / <code>queue</code> / <code>compound</code></li>'+
   '<li><code>status</code> — engine ki halat</li>'+
-  '<li><code>help</code> — ye list</li>'+
-  '<li><code>clear</code> — chat saaf karo</li>'+
-  '</ul>Main local command engine hoon, LLM nahi. Jo command samajh na aaye, saaf keh dunga.';
+  '<li><code>clear</code> — chat saaf</li>'+
+  '</ul>Experiment wale jawab local engine se aate hain, baqi baat AI se. Har jawab par source likha hota hai.';
 
-function replyFor(cmd){
+function localReply(cmd){
   switch(cmd.action){
     case 'help':return HELP_HTML;
-    case 'greet':return 'Walaikum assalam. Command do, experiment chala kar verdict dunga. <code>help</code> likho to commands ki list mil jayegi.';
     case 'status':return 'Engine status:'+
       '<table><tr><th>Cheez</th><th>Halat</th></tr>'+
       '<tr><td>Version</td><td>PHANTOM-CORE v0.5 hardened</td></tr>'+
       '<tr><td>Asal engine</td><td>Python, standard library only, offline</td></tr>'+
       '<tr><td>Tests</td><td>55/55 pass</td></tr>'+
-      '<tr><td>Ye page</td><td>browser JS command engine, LLM nahi</td></tr>'+
+      '<tr><td>Ye chat</td><td>live AI tumhari apni API key se, experiment local engine se</td></tr>'+
       '<tr><td>Isolation</td><td>temp copy, OS sandbox nahi</td></tr></table>';
     case 'claim':{
       const names={good:'sahi patch (a - b becomes a + b)',bad:'ghalat patch (a - b becomes a * b)',noop:'no real change (patch keeps a - b)',flaky:'flaky test suite'};
       const head='Claim Court chala raha hoon — scenario: '+names[cmd.scenario]+'.'+
-        (cmd.assumed?' Tum ne scenario nahi bataya, sahi patch rakha hai. Ghalat ke liye <code>ghalat patch check karo</code> likho.':'');
+        (cmd.assumed?' Tum ne scenario nahi bataya, sahi patch rakha hai.':'');
       return head+courtHTML(cmd.scenario,'The add() fix works');
     }
     case 'fault':{
@@ -244,9 +271,59 @@ function replyFor(cmd){
       return 'Fault simulation chala raha hoon — '+names[cmd.fault]+', 200 requests, fixed seed.'+simHTML(cmd.fault);
     }
     case 'fault-ask':return 'Konsa fault chalaoon? <code>fault chalao pool</code>, <code>retry</code>, <code>queue</code>, <code>compound</code> ya <code>baseline</code> likho.';
-    case 'unknown':return 'Ye command samajh nahi aaya. Main LLM nahi hoon, sirf tay commands chala sakta hoon.'+HELP_HTML;
     default:return HELP_HTML;
   }
+}
+
+/* ---------- live AI providers (pure request/response shaping) ---------- */
+const PROVIDERS={
+  gemini:{label:'Gemini',defaultModel:'gemini-2.5-flash',keyUrl:'https://aistudio.google.com/apikey'},
+  openrouter:{label:'OpenRouter',defaultModel:'meta-llama/llama-3.3-70b-instruct:free',keyUrl:'https://openrouter.ai/keys'},
+  groq:{label:'Groq',defaultModel:'llama-3.3-70b-versatile',keyUrl:'https://console.groq.com/keys'}
+};
+const SYSTEM_PROMPT='Tum PHANTOM ho, Dev Notex ka evidence-first engineering assistant. Hamesha Roman Urdu mein jawab do, informal aur seedha, jaise dost se baat karte hain. Jhuta dawa kabhi mat karo: jo verify nahi hua use UNKNOWN ya UNTESTED kaho. Verdicts sirf evidence se do: VERIFIED, REFUTED, INCONCLUSIVE, UNREPRODUCIBLE, UNKNOWN, UNTESTED, OUT_OF_SCOPE. User experiment mange to batao ke wo local engine se chalega, maslan sahi patch check karo ya fault chalao compound likhe. Chhote aur saaf jawab do, fazool lambi taqreer nahi.';
+
+function providerRequest(provider,model,key,history){
+  if(provider==='gemini'){
+    return {
+      url:'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:{
+        systemInstruction:{parts:[{text:SYSTEM_PROMPT}]},
+        contents:history.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}))
+      }
+    };
+  }
+  const base=provider==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+  return {
+    url:base,
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:{model:model,messages:[{role:'system',content:SYSTEM_PROMPT}].concat(history)}
+  };
+}
+function parseProviderResponse(provider,json){
+  if(!json)return null;
+  if(provider==='gemini'){
+    const parts=json.candidates&&json.candidates[0]&&json.candidates[0].content&&json.candidates[0].content.parts;
+    if(!parts)return null;
+    const text=parts.map(p=>p.text||'').join('').trim();
+    return text||null;
+  }
+  const msg=json.choices&&json.choices[0]&&json.choices[0].message;
+  return msg&&msg.content?String(msg.content).trim():null;
+}
+function providerError(provider,status,json){
+  const detail=(json&&json.error&&(json.error.message||json.error))||'';
+  if(status===400||status===401||status===403)return 'Key ya model qabool nahi hua ('+status+'). Settings mein key aur model check karo.'+(detail?' Provider ne kaha: '+detail:'');
+  if(status===429)return 'Provider ki free limit khatam ho gayi hai (429). Thodi der baad try karo ya doosra provider chuno.';
+  return 'Provider se jawab nahi aaya ('+status+').'+(detail?' '+detail:'');
+}
+function renderText(text){
+  let h=esc(text);
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  h=h.replace(/`([^`]+)`/g,'<code>$1</code>');
+  h=h.replace(/\n/g,'<br>');
+  return h;
 }
 
 /* ---------- browser wiring ---------- */
@@ -273,35 +350,139 @@ function runSim(){
 if(typeof document!=='undefined'){
   const chat=document.getElementById('chat');
   const input=document.getElementById('chat-in');
-  function addMsg(who,html){
+  const sendBtn=document.getElementById('chat-send');
+  const settings=document.getElementById('settings');
+  const providerEl=document.getElementById('provider');
+  const keyEl=document.getElementById('api-key');
+  const modelEl=document.getElementById('model');
+  const keyState=document.getElementById('key-state');
+  const chatState=document.getElementById('chat-state');
+  let history=[];
+  let busy=false;
+
+  function loadSettings(){
+    try{return JSON.parse(localStorage.getItem('phantom_settings')||'{}')}catch(e){return{}}
+  }
+  function saveSettings(s){localStorage.setItem('phantom_settings',JSON.stringify(s))}
+  function refreshState(){
+    const s=loadSettings();
+    if(s.key){
+      keyState.innerHTML='Key save hai: <b>'+PROVIDERS[s.provider].label+'</b>, model <code>'+esc(s.model)+'</code>. Key sirf is phone ke browser mein hai.';
+      chatState.textContent='live AI · '+PROVIDERS[s.provider].label;
+    }else{
+      keyState.textContent='Abhi koi key save nahi hai.';
+      chatState.textContent='key chahiye live chat ke liye';
+    }
+  }
+  function fillSettings(){
+    const s=loadSettings();
+    providerEl.value=s.provider||'gemini';
+    keyEl.value=s.key||'';
+    modelEl.value=s.model||PROVIDERS[providerEl.value].defaultModel;
+    refreshState();
+  }
+  providerEl.addEventListener('change',()=>{
+    const s=loadSettings();
+    modelEl.value=(s.provider===providerEl.value&&s.model)?s.model:PROVIDERS[providerEl.value].defaultModel;
+    keyEl.value=(s.provider===providerEl.value)?(s.key||''):'';
+  });
+  document.getElementById('settings-btn').addEventListener('click',()=>{
+    settings.classList.toggle('hidden');
+    if(!settings.classList.contains('hidden'))fillSettings();
+  });
+  document.getElementById('save-key').addEventListener('click',()=>{
+    const key=keyEl.value.trim();
+    if(!key){keyState.textContent='Pehle key dalo, phir save karo.';return}
+    saveSettings({provider:providerEl.value,key:key,model:modelEl.value.trim()||PROVIDERS[providerEl.value].defaultModel});
+    refreshState();
+    addMsg('bot','local engine','Key save ho gayi, sirf tumhare phone ke browser mein. Ab jo marzi likho, live jawab dunga.');
+    settings.classList.add('hidden');
+  });
+  document.getElementById('clear-key').addEventListener('click',()=>{
+    localStorage.removeItem('phantom_settings');
+    keyEl.value='';fillSettings();
+    addMsg('bot','local engine','Key hata di hai is phone se.');
+  });
+
+  function addMsg(who,source,html){
     const div=document.createElement('div');
     div.className='msg '+(who==='user'?'user':'bot');
-    div.innerHTML='<div class="who">'+(who==='user'?'Tum':'PHANTOM')+'</div>'+html;
+    const label=who==='user'?'Tum':'PHANTOM · '+source;
+    div.innerHTML='<div class="who">'+label+'</div>'+html;
     chat.appendChild(div);
     chat.scrollTop=chat.scrollHeight;
     return div;
   }
-  function send(text){
-    const value=(text!==undefined?text:input.value).trim();
-    if(!value)return;
-    input.value='';
-    addMsg('user',esc(value));
-    const cmd=parseCommand(value);
-    if(cmd.action==='clear'){chat.innerHTML='';addMsg('bot','Chat saaf kar di. Command do.');return}
-    const wait=addMsg('bot','Chala raha hoon...');
-    setTimeout(()=>{wait.innerHTML='<div class="who">PHANTOM</div>'+replyFor(cmd);chat.scrollTop=chat.scrollHeight},300);
+  function noKeyHTML(){
+    return 'Live chat ke liye pehle apni free API key dalni hogi. Upar <b>API Key</b> button dabao. '+
+      'Gemini ki free key yahan se milti hai: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. '+
+      'Key sirf tumhare phone mein rahegi, hamare paas nahi aayegi. '+
+      'Tab tak experiment local engine se chala sakte ho, maslan <code>sahi patch check karo</code>.';
   }
-  document.getElementById('chat-send').addEventListener('click',()=>send());
+  async function askAI(text,waitDiv){
+    const s=loadSettings();
+    history.push({role:'user',content:text});
+    if(history.length>24)history=history.slice(-24);
+    const req=providerRequest(s.provider,s.model,s.key,history);
+    try{
+      const res=await fetch(req.url,{method:'POST',headers:req.headers,body:JSON.stringify(req.body)});
+      let json=null;
+      try{json=await res.json()}catch(e){}
+      if(!res.ok){
+        history.pop();
+        waitDiv.innerHTML='<div class="who">PHANTOM · local engine</div>'+esc(providerError(s.provider,res.status,json));
+        return;
+      }
+      const reply=parseProviderResponse(s.provider,json);
+      if(!reply){
+        history.pop();
+        waitDiv.innerHTML='<div class="who">PHANTOM · local engine</div>Provider ne khaali jawab bheja. Dobara try karo.';
+        return;
+      }
+      history.push({role:'assistant',content:reply});
+      waitDiv.innerHTML='<div class="who">PHANTOM · AI ('+PROVIDERS[s.provider].label+')</div>'+renderText(reply);
+    }catch(e){
+      history.pop();
+      waitDiv.innerHTML='<div class="who">PHANTOM · local engine</div>Network se provider tak nahi pohanch saka. Internet check karke dobara bhejo.';
+    }
+    chat.scrollTop=chat.scrollHeight;
+  }
+  async function send(){
+    const value=input.value.trim();
+    if(!value||busy)return;
+    input.value='';
+    addMsg('user','',esc(value));
+    const cmd=parseCommand(value);
+    if(cmd.action==='clear'){
+      chat.innerHTML='';history=[];
+      addMsg('bot','local engine','Chat saaf kar di. Ab jo marzi likho.');
+      return;
+    }
+    if(cmd.action!=='ai'){
+      const wait=addMsg('bot','local engine','Chala raha hoon...');
+      setTimeout(()=>{wait.innerHTML='<div class="who">PHANTOM · local engine</div>'+localReply(cmd);chat.scrollTop=chat.scrollHeight},250);
+      return;
+    }
+    const s=loadSettings();
+    if(!s.key){
+      addMsg('bot','local engine',noKeyHTML());
+      settings.classList.remove('hidden');
+      fillSettings();
+      return;
+    }
+    busy=true;sendBtn.disabled=true;
+    const wait=addMsg('bot','AI ('+PROVIDERS[s.provider].label+')','Likh raha hoon...');
+    await askAI(value,wait);
+    busy=false;sendBtn.disabled=false;
+    input.focus();
+  }
+  sendBtn.addEventListener('click',send);
   input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-  const chips=['help','status','sahi patch check karo','ghalat patch check karo','flaky check karo','fault chalao pool','fault chalao compound'];
-  const chipBox=document.getElementById('chips');
-  chips.forEach(c=>{
-    const b=document.createElement('button');
-    b.textContent=c;
-    b.addEventListener('click',()=>send(c));
-    chipBox.appendChild(b);
-  });
-  addMsg('bot','Assalam o alaikum. Main PHANTOM-CORE ka local command engine hoon, LLM nahi — jo command doge, experiment chala kar verdict evidence ke saath dunga. Maslan <code>ghalat patch check karo</code> ya <code>fault chalao compound</code>. Saari commands ke liye <code>help</code> likho.');
+  fillSettings();
+  const s0=loadSettings();
+  addMsg('bot','local engine',s0.key
+    ?'Assalam o alaikum, main PHANTOM hoon. Live chat tayyar hai ('+PROVIDERS[s0.provider].label+'). Jo marzi likho, har baar naya jawab dunga. Experiment chahiye to <code>sahi patch check karo</code> ya <code>fault chalao compound</code> likho, wo local engine chalayega.'
+    :'Assalam o alaikum, main PHANTOM hoon. Live chat ke liye pehle apni free API key dalo, upar <b>API Key</b> button hai. Gemini free key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key dalte hi jo marzi likho ge, live jawab dunga. Experiment abhi bhi chalta hai, maslan <code>ghalat patch check karo</code>.');
 }
 </script>
 </body>
